@@ -1,0 +1,255 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f4f8;
+    color: #1a202c;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #4299e1;
+    padding-left: 0.75rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #2d3748;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4a5568;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  input {
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+    outline: none;
+    color: #2d3748;
+  }
+
+  input:focus {
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.15);
+  }
+
+  input.error {
+    border-color: #e53e3e;
+  }
+
+  .error-msg {
+    font-size: 0.78rem;
+    color: #e53e3e;
+    margin-top: 0.15rem;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 0.5rem 1.1rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+  }
+
+  button:hover { filter: brightness(0.92); transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+
+  .btn-primary   { background: #4299e1; color: #fff; }
+  .btn-success   { background: #48bb78; color: #fff; }
+  .btn-warning   { background: #ed8936; color: #fff; }
+  .btn-danger    { background: #fc8181; color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: #4a5568; }
+
+  .alert {
+    padding: 0.65rem 1rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+  }
+
+  .alert-error   { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+  .alert-success { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th {
+    background: #edf2f7;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: #4a5568;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #f0f4f8;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #f7fafc; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #ebf8ff;
+    color: #2b6cb0;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: #a0aec0;
+    padding: 2rem;
+    font-size: 0.9rem;
+  }
+</style>
+
+<div class="container">
+  <h1>Gestión de Clientes</h1>
+
+  <!-- Global alerts -->
+  @if (errorMsg) {
+    <div class="alert alert-error">⚠️ {{ errorMsg }}</div>
+  }
+  @if (successMsg) {
+    <div class="alert alert-success">✅ {{ successMsg }}</div>
+  }
+
+  <!-- Form: Create / Edit -->
+  <div class="card">
+    <h2>{{ editingId ? 'Editar Cliente #' + editingId : 'Nuevo Cliente' }}</h2>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="form.nombre" placeholder="Nombre" />
+      </div>
+      <div class="form-group">
+        <label>Correo</label>
+        <input type="email" [(ngModel)]="form.correo" placeholder="correo@ejemplo.com" />
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" [(ngModel)]="form.telefono" placeholder="Teléfono" />
+      </div>
+      <div class="form-group">
+        <label>Contacto</label>
+        <input
+          type="text"
+          [(ngModel)]="form.contacto"
+          placeholder="Nombre del contacto"
+          [class.error]="contactoError"
+          (input)="validateContacto()"
+        />
+        @if (contactoError) {
+          <span class="error-msg">{{ contactoError }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="btn-row">
+      @if (editingId) {
+        <button class="btn-success" (click)="updateCliente()">💾 Guardar cambios</button>
+        <button class="btn-secondary" (click)="cancelEdit()">✕ Cancelar</button>
+      } @else {
+        <button class="btn-primary" (click)="createCliente()">＋ Crear cliente</button>
+      }
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <h2>Clientes registrados</h2>
+
+    @if (loading) {
+      <p class="empty-state">Cargando...</p>
+    } @else if (clientes.length === 0) {
+      <p class="empty-state">No hay clientes registrados.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th>Contacto</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clientes; track c.id) {
+            <tr>
+              <td><span class="badge">{{ c.id }}</span></td>
+              <td>{{ c.nombre ?? '—' }}</td>
+              <td>{{ c.correo ?? '—' }}</td>
+              <td>{{ c.telefono ?? '—' }}</td>
+              <td>{{ c.contacto ?? '—' }}</td>
+              <td>
+                <div class="btn-row">
+                  <button class="btn-warning" (click)="startEdit(c)">✏️ Editar</button>
+                  <button class="btn-danger"  (click)="deleteCliente(c.id)">🗑 Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
